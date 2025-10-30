@@ -34,16 +34,17 @@ class NaturalList(n: Int) : List<Int> {
     /**
      * Вернуть под-список этого списка, включая [fromIndex] и НЕ включая [toIndex]
      */
-    override fun subList(fromIndex: Int, toIndex: Int): List<Int> {
-        TODO("Not yet implemented")
-    }
+    override fun subList(fromIndex: Int, toIndex: Int): List<Int> =
+        if (fromIndex < 0 || toIndex > size)
+            emptyList()
+        else
+            (fromIndex + 1..toIndex).toList()
 
     /**
      * Returns true if list contains all numbers in the collection
      */
-    override fun containsAll(elements: Collection<Int>): Boolean {
-        TODO("Not yet implemented")
-    }
+    override fun containsAll(elements: Collection<Int>): Boolean =
+        elements.all { contains(it) }
 
     override fun toString(): String {
         return "NaturalList(1..$size)"
@@ -53,13 +54,17 @@ class NaturalList(n: Int) : List<Int> {
      * Функция должна возвращать true, если сравнивается с другой реализацией списка тех же чисел
      * Например, NaturalList(5) должен быть равен listOf(1,2,3,4,5)
      */
-    override fun equals(other: Any?): Boolean = false
+    override fun equals(other: Any?): Boolean = when (other) {
+        is NaturalList -> this.size == other.size
+        is List<*> -> other.mapNotNull { it as? Int } == (1..size).toList()
+        else -> false
+    }
 
     /**
      * Функция должна возвращать "хороший" hash-code. Вы можете использовть любой удобный алгоритм
      * хэш-функции, или подсмотреть реализацию в одном из библиотечных списков.
      */
-    override fun hashCode(): Int = -1
+    override fun hashCode(): Int = size
 }
 
 private class NaturalIterator(private val n: Int) : Iterator<Int> {
